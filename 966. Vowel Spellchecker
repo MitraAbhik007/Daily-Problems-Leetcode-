@@ -1,0 +1,90 @@
+class Solution {
+public:
+
+    // Function to check if a character is a vowel (a, e, i, o, u)
+    bool isvowel(char c) {
+        c = tolower(c); // convert character to lowercase to handle uppercase vowels
+        return (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u');
+    }
+
+    // Function to convert an entire string to lowercase
+    string makelower(const string &s) {
+        string res = s;              // make a copy of the input string
+        for (int i = 0; i < res.length(); i++) {
+            res[i] = tolower(res[i]); // convert each character to lowercase
+        }
+        return res;                  // return the lowercase copy
+    }
+
+    // Main spellchecker function
+    vector<string> spellchecker(vector<string>& wordlist, vector<string>& queries) {
+        set<string> org;                 // stores all original words (for exact match)
+        unordered_map<string,string> casn; // stores lowercase -> original word (for case-insensitive match)
+        map<string,string> vow;          // stores vowel-masked lowercase -> original word (for vowel-error match)
+        vector<string> ans;              // stores the final answers
+
+        // Step 1: Process the wordlist
+        for(auto i : wordlist) {
+            org.insert(i);               // insert original word for exact match
+
+            string s = makelower(i);     // lowercase version of word
+            if(casn.find(s) == casn.end()) {
+                casn.insert({s, i});    // store first occurrence of lowercase word
+            }
+
+            // Create a vowel-masked version of lowercase word
+            // Replace all vowels with '#', consonants remain the same
+            string k = "";
+            for(char c : s) {
+                if(isvowel(c)) {
+                    k += "#";
+                } else {
+                    k += c;
+                }
+            }
+
+            // Store first occurrence of vowel-masked word
+            if(vow.find(k) == vow.end()) {
+                vow.insert({k, i});
+            }
+        }
+
+        // Step 2: Process the queries
+        for(auto i : queries) {
+            // 2a. Check for exact match first
+            auto it = org.find(i);
+            if(it != org.end()) {
+                ans.push_back(i);       // exact match found, return original word
+                continue;
+            }
+
+            // 2b. Case-insensitive match
+            string s = makelower(i);     // lowercase version of query
+            auto it2 = casn.find(s);
+            if(it2 != casn.end()) {
+                ans.push_back(it2->second); // return first occurrence from wordlist
+                continue;
+            }
+
+            // 2c. Vowel-error match
+            string k = "";
+            for(char c : s) {            // use lowercase string for masking
+                if(isvowel(c)) {
+                    k += "#";            // replace vowels with '#'
+                } else {
+                    k += c;
+                }
+            }
+            auto it3 = vow.find(k);
+            if(it3 != vow.end()) {
+                ans.push_back(it3->second); // return first occurrence of vowel-masked match
+                continue;
+            }
+
+            // 2d. No match found
+            ans.push_back("");            // return empty string if no match
+        }
+
+        return ans;                       // return the answers vector
+    }
+};
